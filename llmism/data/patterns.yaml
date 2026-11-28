@@ -2,6 +2,7 @@
 # category: lexical | phrasal
 # pattern: regex, applied case-insensitively
 # suggestion: safe deterministic replacement; null = flag only, no auto-fix
+# formats: optional list of input formats (text, markdown, latex); default all
 #
 # Pruned to rules that fired at least 10 times over ~15k assistant turns of
 # Claude Code sessions (1.7M words). Rarer patterns (delve, tapestry, moreover,
@@ -129,3 +130,54 @@
   category: phrasal
   pattern: '\butm_source=(?:chatgpt\.com|copilot\.com)\b'
   suggestion: null
+
+# Scientific-paper vocabulary, LaTeX input only. Each word's 2024 frequency in
+# PubMed abstracts is at least 5x its pre-LLM trend (excess ratio r) in Kobak et
+# al., "Delving into ChatGPT usage in academic writing through excess
+# vocabulary", Science Advances 2025 (arXiv:2406.07016): r printed in the paper
+# for delves (28.0) and showcasing (10.7); the others recomputed from their
+# released counts (berenslab/llm-excess-vocab, Methods 4.3 formula):
+# delved 12.2, delve 7.9, delving 6.9, meticulously 10.4, intricacies 7.6,
+# intricate 7.4, surpassing 7.1, commendable 6.8, excels 5.8, garnered 5.3.
+# Words with r < 5 (crucial, notably, comprehensive, ...) shift too little to flag
+# alone; "moreover" (r = 0.88) and "tapestry" (too rare to measure) are excluded.
+- id: delve
+  category: lexical
+  pattern: '\bdelv(?:e|es|ed|ing)\b'
+  suggestion: null
+  formats: [latex]
+- id: showcasing
+  category: lexical
+  pattern: '\bshowcasing\b'
+  suggestion: null
+  formats: [latex]
+- id: meticulously
+  category: lexical
+  pattern: '\bmeticulously\b'
+  suggestion: null
+  formats: [latex]
+- id: intricate
+  category: lexical
+  pattern: '\bintricate\b|\bintricacies\b'
+  suggestion: null
+  formats: [latex]
+- id: surpassing
+  category: lexical
+  pattern: '\bsurpassing\b'
+  suggestion: null
+  formats: [latex]
+- id: commendable
+  category: lexical
+  pattern: '\bcommendable\b'
+  suggestion: null
+  formats: [latex]
+- id: excels
+  category: lexical
+  pattern: '\bexcels\b'
+  suggestion: null
+  formats: [latex]
+- id: garnered
+  category: lexical
+  pattern: '\bgarnered\b'
+  suggestion: null
+  formats: [latex]

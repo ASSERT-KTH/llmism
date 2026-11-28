@@ -132,6 +132,12 @@ The rule set is pruned to what actually fires: every rule here hit at least 10
 times over ~15k assistant turns (1.7M words) of Claude Code sessions. Rules that
 never paid for their scan time (`delve`, `tapestry`, `furthermore`, `utilize`,
 self-answered rhetorical questions, transition clusters, ...) live in git history.
+
+LaTeX input also gets eight scientific-paper words (`delve`, `showcasing`,
+`meticulously`, `intricate`, `surpassing`, `commendable`, `excels`, `garnered`),
+each at least 5x more frequent in 2024 PubMed abstracts than its pre-LLM trend
+([Kobak et al., Science Advances 2025](https://arxiv.org/abs/2406.07016)). A pattern
+is limited to some input formats with `formats: [latex]` in `patterns.yaml`.
 `bold-sentence-bullet` and `emoji` were added later by hand and have not been
 measured against that corpus.
 
