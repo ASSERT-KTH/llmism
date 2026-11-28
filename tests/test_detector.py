@@ -311,6 +311,36 @@ class TestNewPhrasalRules:
         text = "The parser is slow. One caution applied here."
         assert "verbless-fragment" not in [f.rule_id for f in detector.scan(text, "text")]
 
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "The bootstrap removes that dependency.",
+            "The patch fixes the bug.",
+            "This test catches it.",
+            "The agent rewrites its own compiler.",
+            "The same server exposes Stalwart separately.",
+            "A thread corresponds to one recipient.",
+            "That's it.",
+        ],
+    )
+    def test_verbless_fragment_ignores_present_tense(self, detector: Detector, text: str) -> None:
+        assert "verbless-fragment" not in [f.rule_id for f in detector.scan(text, "text")]
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Two things worth watching.",
+            "The key insights.",
+            "Same answer, different reasons.",
+            "No rate-limit headers present.",
+            "The results of the study.",
+        ],
+    )
+    def test_verbless_fragment_still_flags_plural_nouns(
+        self, detector: Detector, text: str
+    ) -> None:
+        assert "verbless-fragment" in [f.rule_id for f in detector.scan(text, "text")]
+
     def test_sentence_header(self, detector: Detector) -> None:
         text = "# The parser rewrites offsets from right to left always.\n\nBody text here.\n"
         rules = [f.rule_id for f in detector.scan(text)]

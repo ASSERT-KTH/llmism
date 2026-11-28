@@ -73,6 +73,19 @@ _FINITE_VERB = re.compile(
     r"built|sent|kept|meant|felt|put|set|cut|read|led|shown|done|seen|known)\b",
     re.IGNORECASE,
 )
+# A present-tense verb the list above misses ("removes", "corresponds"): a word
+# in -s followed by a determiner, an object pronoun, a preposition other than
+# "of" (which mostly follows nouns), or a capitalized name. Plural nouns rarely
+# are, so "Two things worth watching." stays a fragment.
+_PRESENT_VERB = re.compile(
+    r"\b\w+[^\Wsu]s\s+(?:"
+    r"(?i:the|a|an|this|that|these|those|its|their|our|his|her|my|your|it|them|him|us|me|"
+    r"every|each|all|some|any|no|to|into|with|without|from|on|at|for|across|through|over|"
+    r"under|by)\b"
+    r"|[A-Z])"
+)
+# Contracted verbs: "that's", "they're", "we'll", "it'd".
+_CONTRACTED_VERB = re.compile(r"\w['’](?:s|re|ll|ve|d|m)\b", re.IGNORECASE)
 
 # headers are labels, not sentences
 _MD_HEADER = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
@@ -414,7 +427,13 @@ class Detector:
                 continue
             if not _FRAGMENT_OPENER.match(stripped):
                 continue
-            if _FINITE_VERB.search(stripped) or _CODEY.search(stripped) or "`" in stripped:
+            if (
+                _FINITE_VERB.search(stripped)
+                or _PRESENT_VERB.search(stripped)
+                or _CONTRACTED_VERB.search(stripped)
+                or _CODEY.search(stripped)
+                or "`" in stripped
+            ):
                 continue
             findings.append(
                 Finding(
