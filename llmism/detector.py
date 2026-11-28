@@ -177,7 +177,7 @@ class Detector:
     def scan(self, text: str, fmt: str = "markdown") -> list[Finding]:
         ranges = scannable_ranges(text, fmt)
         findings: list[Finding] = []
-        findings.extend(self._scan_patterns(text, ranges))
+        findings.extend(self._scan_patterns(text, ranges, fmt))
         findings.extend(self._scan_bold_lead_ins(text, fmt))
         findings.extend(self._scan_bold_sentence_bullets(text, fmt))
         findings.extend(self._scan_emoji(text, ranges))
@@ -219,9 +219,11 @@ class Detector:
         return findings
 
     # -- lexical + phrasal ---------------------------------------------------
-    def _scan_patterns(self, text: str, ranges: list[Span]) -> list[Finding]:
+    def _scan_patterns(self, text: str, ranges: list[Span], fmt: str) -> list[Finding]:
         findings: list[Finding] = []
         for pat in self._patterns:
+            if pat.formats is not None and fmt not in pat.formats:
+                continue
             for m in pat.regex.finditer(text):
                 if not any(s.start <= m.start() and m.end() <= s.end for s in ranges):
                     continue

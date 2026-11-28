@@ -454,3 +454,29 @@ class TestEmoji:
 
     def test_code_fence_ignored(self, detector: Detector) -> None:
         assert detector.scan("```\necho 🚀\n```\n", "markdown") == []
+
+
+class TestPaperVocabulary:
+    @pytest.mark.parametrize(
+        ("text", "rule_id"),
+        [
+            ("We delve into repair.", "delve"),
+            ("This delves deeper.", "delve"),
+            ("showcasing the results", "showcasing"),
+            ("meticulously curated", "meticulously"),
+            ("the intricacies of repair", "intricate"),
+            ("surpassing the baseline", "surpassing"),
+            ("a commendable effort", "commendable"),
+            ("it excels at repair", "excels"),
+            ("garnered attention", "garnered"),
+        ],
+    )
+    def test_latex_only(self, detector: Detector, text: str, rule_id: str) -> None:
+        assert rule_id in [f.rule_id for f in detector.scan(text, "latex")]
+        assert rule_id not in [f.rule_id for f in detector.scan(text, "markdown")]
+        assert rule_id not in [f.rule_id for f in detector.scan(text, "text")]
+
+    def test_no_false_positive_on_neighbours(self, detector: Detector) -> None:
+        text = "We showcase a delivery that excelled; the showcase surpassed it."
+        ids = {f.rule_id for f in detector.scan(text, "latex")}
+        assert not ids & {"delve", "showcasing", "excels", "surpassing"}

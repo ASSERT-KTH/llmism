@@ -23,6 +23,7 @@ class Pattern:
     category: str
     regex: re.Pattern[str]
     suggestion: str | None
+    formats: frozenset[str] | None = None  # input formats it applies to; None = all
 
 
 def load_patterns() -> list[Pattern]:
@@ -47,6 +48,7 @@ def load_patterns() -> list[Pattern]:
                 category=category,
                 regex=re.compile(entry["pattern"], re.IGNORECASE),
                 suggestion=entry.get("suggestion"),
+                formats=frozenset(entry["formats"]) if entry.get("formats") else None,
             )
         )
     return patterns
